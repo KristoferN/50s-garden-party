@@ -1,73 +1,88 @@
-# Welcome to your Lovable project
+# Save the Date — Stoffe's 50th Anniversary
 
-## Project info
+A single-page RSVP website for Stoffe's 50th anniversary celebration.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- Bilingual support (Swedish / English)
+- RSVP form with conditional fields
+- Countdown timer to the event
+- Prepared for Supabase database storage
+- AJAX mail fallback to shallowdreams.com
+- Fully customizable colors, text, and endpoints
 
-There are several ways of editing your application.
+## Quick Start (Local Development)
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Deploy to Regular Hosting
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+This is a static site. Build it and serve the output folder.
 
-**Use GitHub Codespaces**
+### 1. Build
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+npm run build
+```
 
-## What technologies are used for this project?
+This creates a `dist/` folder with all static files.
 
-This project is built with:
+### 2. Deploy
 
+#### Netlify
+- Drag and drop the `dist/` folder to [app.netlify.com/drop](https://app.netlify.com/drop)
+- Or connect your Git repo and set build command: `npm run build`, publish directory: `dist`
+
+#### Vercel
+- Install Vercel CLI: `npm i -g vercel`
+- Run `vercel` in the project root
+- Framework preset: Vite
+
+#### Apache / Nginx / Any Static Host
+- Upload the contents of `dist/` to your web root
+- For SPA routing, add a fallback rule:
+
+**Nginx:**
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+```
+
+**Apache (.htaccess in dist/):**
+```apache
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+```
+
+## Customization
+
+### Colors
+Edit `src/index.css` — all colors are CSS custom properties in HSL format under `:root`.
+
+### Text & Translations
+Edit `src/translations.ts` — all user-facing strings in Swedish and English.
+
+### Event Date, Email & API
+Edit `src/config.ts`:
+- `eventDate` — the countdown target
+- `adminEmail` — notification recipient
+- `mailEndpoint` — AJAX mail fallback URL
+
+### Supabase (Optional)
+To enable database storage:
+1. Create a Supabase project
+2. Create an `rsvp` table with columns: `attendance`, `numberOfPeople`, `names`, `greeting`, `email`, `submittedAt`
+3. Fill in `supabaseUrl` and `supabaseAnonKey` in `src/config.ts`
+
+## Tech Stack
+
+- React 18 + TypeScript
 - Vite
-- TypeScript
-- React
-- shadcn-ui
 - Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- No backend required (static site with optional Supabase)
