@@ -41,9 +41,11 @@ const RSVPForm = () => {
     try {
       // If Supabase is configured, use it
       if (config.supabaseUrl && config.supabaseAnonKey) {
-        const { createClient } = await import('@supabase/supabase-js');
-        const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
-        await supabase.from(config.supabaseTable).insert([payload]);
+        // Dynamic import — install @supabase/supabase-js to enable
+        // const { createClient } = await import('@supabase/supabase-js');
+        // const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
+        // await supabase.from(config.supabaseTable).insert([payload]);
+        console.log('Supabase configured but @supabase/supabase-js not installed. Payload:', payload);
       }
 
       // Send mail via AJAX fallback
