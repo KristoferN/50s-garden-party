@@ -25,3 +25,6 @@ dist-ssr
 *.sln
 *.sw?
 .history
+
+# PHP rate limit data (One.com skapar denna mapp)
+php/rate_limit/

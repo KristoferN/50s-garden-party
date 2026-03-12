@@ -1,21 +1,33 @@
 import { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { config } from '@/config';
-import { insertRSVP } from '@/lib/supabase';
+import { insertRSVP, getRsvpByToken, updateRsvpByToken, getErrorMessage, UPDATE_NO_ROWS } from '@/lib/supabase';
 
 type Attendance = 'yes' | 'maybe' | 'no' | null;
 
+function generateEditToken(): string {
+  return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 15)}`;
+}
+
 const RSVPForm = () => {
   const { t } = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlToken = searchParams.get('token');
+
   const [attendance, setAttendance] = useState<Attendance>(null);
   const [numberOfPeople, setNumberOfPeople] = useState(1);
   const [names, setNames] = useState(['']);
   const [greeting, setGreeting] = useState('');
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState(''); // Honeypot – ska vara tom
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitErrorDetail, setSubmitErrorDetail] = useState<string | null>(null);
+  const [editToken, setEditToken] = useState<string | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(!!urlToken);
   const fieldsSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,16 +36,37 @@ const RSVPForm = () => {
     }
   }, [attendance]);
 
+  useEffect(() => {
+    if (!urlToken || !config.supabaseUrl || !config.supabaseAnonKey) {
+      setLoadingEdit(false);
+      return;
+    }
+    getRsvpByToken(urlToken).then(({ data, error }) => {
+      setLoadingEdit(false);
+      if (error || !data) return;
+      setEditToken(urlToken);
+      setAttendance((data.attendance as Attendance) ?? null);
+      setNumberOfPeople(Math.max(1, Number(data.numberOfPeople) ?? 1));
+      const n = Array.isArray(data.names) ? data.names : [];
+      setNames(n.length > 0 ? n : ['']);
+      setGreeting(String(data.greeting ?? ''));
+      setEmail(String(data.email ?? ''));
+    });
+  }, [urlToken]);
+
   const hasGuests = names.length > 1;
 
   const closeModalAndResetForm = () => {
     setSubmitted(false);
     setSubmitError(null);
+    setEditToken(null);
     setAttendance(null);
     setNumberOfPeople(1);
     setNames(['']);
     setGreeting('');
     setEmail('');
+    setWebsite('');
+    setSearchParams({});
   };
 
   const fireConfetti = (color: 'gold' | 'gray') => {
@@ -63,28 +96,38 @@ const RSVPForm = () => {
     e.preventDefault();
     setSubmitting(true);
     setSubmitError(null);
+    setSubmitErrorDetail(null);
 
+    const submittedAt = new Date().toISOString();
     const payload = {
-      attendance,
+      attendance: attendance!,
       numberOfPeople: attendance === 'no' ? 0 : numberOfPeople,
       names: attendance === 'no' ? [] : names.filter(Boolean),
       greeting,
       email,
-      submittedAt: new Date().toISOString(),
+      submittedAt,
     };
 
     let saveFailed = false;
+    let tokenForEmail = '';
+
     if (config.supabaseUrl && config.supabaseAnonKey) {
-      const { error } = await insertRSVP({
-        attendance: attendance!,
-        numberOfPeople: attendance === 'no' ? 0 : numberOfPeople,
-        names: attendance === 'no' ? [] : names.filter(Boolean),
-        greeting,
-        email,
-        submittedAt: payload.submittedAt,
-      });
-      if (error) {
-        saveFailed = true;
+      if (editToken) {
+        const result = await updateRsvpByToken(editToken, payload);
+        if (result.error) {
+          saveFailed = true;
+          setSubmitErrorDetail(
+            result.message === UPDATE_NO_ROWS ? (t.submitErrorNoRowsUpdated ?? '') : (result.message ?? getErrorMessage(result.error))
+          );
+        }
+      } else {
+        const token = generateEditToken();
+        tokenForEmail = token;
+        const { error } = await insertRSVP({ ...payload, edit_token: token });
+        if (error) {
+          saveFailed = true;
+          setSubmitErrorDetail(getErrorMessage(error));
+        }
       }
     }
 
@@ -94,20 +137,26 @@ const RSVPForm = () => {
       return;
     }
 
-    try {
-      // Send mail via AJAX fallback (handled separately later)
-      const blob = btoa(JSON.stringify({
-        to: [email, config.adminEmail].filter(Boolean),
-        subject: `RSVP: ${names[0] || 'Guest'} — Stoffe 50`,
-        body: `Attendance: ${attendance}\nPeople: ${numberOfPeople}\nNames: ${names.join(', ')}\nGreeting: ${greeting}\nEmail: ${email}`,
-      }));
-
-      await fetch(`${config.mailEndpoint}?sendMail&blob=${blob}`, {
-        method: 'GET',
-        mode: 'no-cors',
-      }).catch(() => {});
-    } catch {
-      // Silent fail on mail
+    if (!editToken && config.rsvpMailEndpoint && tokenForEmail) {
+      try {
+        const editBaseUrl = typeof window !== 'undefined' ? `${window.location.origin}/fest` : '';
+        await fetch(config.rsvpMailEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            attendance,
+            numberOfPeople: payload.numberOfPeople,
+            names: payload.names,
+            greeting,
+            website,
+            editToken: tokenForEmail,
+            editBaseUrl,
+          }),
+        }).catch(() => {});
+      } catch {
+        // Silent fail on mail
+      }
     }
 
     setSubmitting(false);
@@ -115,13 +164,40 @@ const RSVPForm = () => {
     fireConfetti(attendance === 'no' ? 'gray' : 'gold');
   };
 
+  if (loadingEdit) {
+    return (
+      <div className="relative text-center py-12 text-muted-foreground">
+        {t.loadingEdit ?? 'Laddar din anmälan...'}
+      </div>
+    );
+  }
+
   return (
     <div className="relative" role="presentation">
+      {editToken && (
+        <p className="text-sm text-muted-foreground mb-4">
+          {t.editingExisting ?? 'Du redigerar din anmälan. Spara för att uppdatera.'}
+        </p>
+      )}
       <form
         onSubmit={handleSubmit}
         className={`transition-opacity duration-700 ${submitted ? 'opacity-50 pointer-events-none' : ''}`}
       >
         <h2 className="text-3xl font-semibold text-primary mb-8">{t.formTitle}</h2>
+
+        {/* Honeypot – dolt för användare, bottar fyller ofta i */}
+        <div className="absolute -left-[9999px] w-1 h-1 overflow-hidden" aria-hidden>
+          <label htmlFor="website">Lämna tom</label>
+          <input
+            id="website"
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
 
         {/* Attendance */}
         <fieldset className="mb-8">
@@ -297,9 +373,12 @@ const RSVPForm = () => {
         )}
 
         {submitError && (
-          <p className="text-destructive text-sm mt-2" role="alert">
-            {submitError}
-          </p>
+          <div className="text-destructive text-sm mt-2 space-y-1" role="alert">
+            <p>{submitError}</p>
+            {submitErrorDetail && (
+              <p className="text-muted-foreground text-xs font-mono break-all">{submitErrorDetail}</p>
+            )}
+          </div>
         )}
 
         {/* Submit */}
@@ -310,7 +389,7 @@ const RSVPForm = () => {
             className="w-full bg-primary text-primary-foreground py-3 rounded-sm text-sm font-medium tracking-wider uppercase
               hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {submitted ? t.submitted : submitting ? t.submitting : t.submit}
+            {submitted ? t.submitted : submitting ? t.submitting : editToken ? t.submitEdit : t.submit}
           </button>
         )}
       </form>
@@ -327,18 +406,33 @@ const RSVPForm = () => {
 
           {/* Gold paper card with shimmer */}
           <div className="thank-you-gold relative z-10 max-w-md w-full rounded-lg px-8 py-10 text-center shadow-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={closeModalAndResetForm}
+              className="absolute top-2 right-2 z-[2] w-8 h-8 flex items-center justify-center rounded-full text-amber-900/80 hover:text-amber-900 hover:bg-amber-900/10 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-900/40"
+              aria-label={t.thankYouClose}
+            >
+              <span className="text-xl leading-none" aria-hidden>×</span>
+            </button>
             {/* Permanent edge glow */}
             <div className="thank-you-edge absolute inset-0 rounded-lg pointer-events-none" aria-hidden />
             {/* Passing band — quick sweep at irregular intervals */}
             <div className="thank-you-sweep absolute inset-0 rounded-lg pointer-events-none" aria-hidden />
             <div className="relative space-y-4">
               <p id="thank-you-title" className="text-2xl font-semibold text-amber-900" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                {attendance === 'yes' ? t.thankYouHeadingYes : attendance === 'maybe' ? t.thankYouHeadingMaybe : t.thankYouHeadingNo}
+                {editToken ? t.thankYouHeadingUpdated : attendance === 'yes' ? t.thankYouHeadingYes : attendance === 'maybe' ? t.thankYouHeadingMaybe : t.thankYouHeadingNo}
               </p>
-              <p className="text-amber-900/90 text-sm leading-relaxed">
-                {t[`thankYouInfo${attendance!.charAt(0).toUpperCase() + attendance!.slice(1)}`]}
-              </p>
-              {attendance === 'yes' && (
+              {editToken && (
+                <p className="text-amber-900/90 text-sm font-medium">
+                  {t.thankYouUpdated}
+                </p>
+              )}
+              {!editToken && (
+                <p className="text-amber-900/90 text-sm leading-relaxed">
+                  {t[`thankYouInfo${attendance!.charAt(0).toUpperCase() + attendance!.slice(1)}`]}
+                </p>
+              )}
+              {!editToken && attendance === 'yes' && (
                 <p className="text-amber-900/90 text-sm leading-relaxed">
                   {t.moreGuestsPrompt}{' '}
                   <button

@@ -48,12 +48,17 @@ export const translations = {
     thankYouHeadingYes: 'Härligt! 🥂',
     thankYouHeadingMaybe: 'Vi håller tummarna! 🤗',
     thankYouHeadingNo: 'Tack för ditt svar! 🙏',
+    thankYouHeadingUpdated: 'TADA! 🤗',
     moreGuestsPrompt: 'Fler festsugna?',
 
     submit: 'Skicka',
+    submitEdit: 'Spara ändringar',
     submitted: 'Tack!',
     submitting: 'Skickar...',
     submitError: 'Något gick fel när vi sparade. Försök igen.',
+    submitErrorNoRowsUpdated: 'Ingen rad kunde uppdateras. Kontrollera att redigeringslänken är korrekt.',
+    loadingEdit: 'Laddar din anmälan...',
+    editingExisting: 'Du redigerar din anmälan. Spara för att uppdatera.',
 
     // Tack-state (visas efter inskickat svar)
     thankYouTitle: 'Tack!',
@@ -61,6 +66,8 @@ export const translations = {
     thankYouInfoMaybe: 'Vi håller tummarna för att du kan komma och skicka mer info om festligheterna och lite längre fram. Vi kanske ses ändå?',
     thankYouInfoNo: 'Om du ändå ändrar dig är du välkommen att skicka in en ny anmälan. 🤗',
     thankYouSubmitAnother: 'Skicka in en anmälan till',
+    thankYouUpdated: 'Din anmälan har blivit uppdaterad.',
+    thankYouClose: 'Stäng',
 
     email: 'E-post',
     emailPlaceholder: 'din@email.se',
@@ -108,12 +115,17 @@ export const translations = {
     thankYouHeadingYes: 'Lovely! 🥂',
     thankYouHeadingMaybe: 'Fingers crossed! 🤗',
     thankYouHeadingNo: 'Thanks for your reply! 🙏',
+    thankYouHeadingUpdated: 'TADA! 🤗',
     moreGuestsPrompt: 'More party people?',
 
     submit: 'Send',
+    submitEdit: 'Save changes',
     submitted: 'Thank you!',
     submitting: 'Sending...',
     submitError: 'Something went wrong saving your response. Please try again.',
+    submitErrorNoRowsUpdated: 'No row could be updated. Check that the edit link is correct.',
+    loadingEdit: 'Loading your response...',
+    editingExisting: "You're editing your response. Save to update.",
 
     // Thank you state (shown after submission)
     thankYouTitle: 'Thank you!',
@@ -121,6 +133,8 @@ export const translations = {
     thankYouInfoMaybe: "Fingers crossed you can make it — we'll send more info about the festivities. Maybe we'll see you there?",
     thankYouInfoNo: "If you change your mind, you're welcome to submit another response. 🤗",
     thankYouSubmitAnother: 'Submit another response',
+    thankYouUpdated: 'Your response has been updated.',
+    thankYouClose: 'Close',
 
     email: 'Email',
     emailPlaceholder: 'your@email.com',

@@ -8,8 +8,8 @@ export const config = {
   
   // Email / API
   adminEmail: 'fifty@shallowdreams.com',
-  // Fallback AJAX endpoint for sending mail
-  mailEndpoint: 'https://shallowdreams.com',
+  // PHP-endpoint för RSVP-mail (bekräftelse + notis). Sätt VITE_RSVP_MAIL_ENDPOINT i .env eller lämna tom för att stänga av.
+  rsvpMailEndpoint: (import.meta.env.VITE_RSVP_MAIL_ENDPOINT ?? 'https://shallowdreams.com/fest/send-rsvp.php').trim() || '',
   
   // Supabase (optional — set in .env). Use Publishable key (sb_publishable_…) or legacy anon JWT.
   supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
