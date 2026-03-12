@@ -19,7 +19,7 @@ const LanguageContext = createContext<LanguageContextType>({
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useState<Language>(config.defaultLanguage);
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] }}>
+    <LanguageContext.Provider value={{ 'lang': 'sv', setLang, t: translations['sv'] }}>
       {children}
     </LanguageContext.Provider>
   );

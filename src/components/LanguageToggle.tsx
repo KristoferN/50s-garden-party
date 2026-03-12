@@ -3,6 +3,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 const LanguageToggle = () => {
   const { lang, setLang } = useLanguage();
 
+  // No language toggle at the moment
+  return <></>;
   return (
     <div className="fixed top-6 right-6 z-50 flex gap-1 text-sm font-light tracking-wider" style={{ fontFamily: 'Lato, sans-serif' }}>
       <button

@@ -7,9 +7,9 @@ export type Language = 'sv' | 'en';
 export const translations = {
   sv: {
     heroEmoji: '🥂',
-    headline: 'Save the date: <span style="white-space: nowrap;">30/5-26</span>',
-    subheadline: 'Vi gratulerar Stoffe fyllda 50 år!',
-    location: 'Baksidan av Bandhagen',
+    headline: 'Save the date',
+    subheadline: 'Kom och gratulera Stoffe fyllda 50 år!',
+    location: 'I Trädgården',
 
     // Countdown
     days: 'dagar',
@@ -18,7 +18,7 @@ export const translations = {
     seconds: 'sekunder',
 
     // Form
-    formTitle: 'Föranmälan!',
+    formTitle: 'Kan jag räkna med dig?',
     attendLabel: 'Jag kommer!',
     optionYes: 'Ja, ja, jaaaaaaaaa!',
     optionMaybe: 'Kanske',
@@ -29,16 +29,38 @@ export const translations = {
     ourNames: 'Våra namn',
     addGuest: 'Lägg till en gäst',
     removeGuest: 'Ta bort',
-    greetingLabel: 'Förfirningsgrattis!',
-    greetingPlaceholder: 'Skriv en hälsning till Stoffe...',
+    greetingLabel: 'Födelsedagshälsning i förskott!',
+    greetingPlaceholder: 'Skriv en födelsedagshälsning',
 
     sadMessage: 'Åh, så synd att du inte kan vara med på denna spektakulära fest.',
     sadEmoji: '😢',
-    sadGreetingLabel: 'Men skicka gärna ett förfirnings-grattis till Stoffe och så ses vi en annan dag!',
+    sadGreetingLabel: 'Men skicka gärna ett födelsedagshälsning i förskott och så ses vi en annan dag (eller om du ändrar dig)!',
+
+    headingYes: 'Jaaaaaaa, vad kul att du kommer! 🎉',
+    introYes: 'Fyll i dina gästers namn så skickar vi info när det finns mer att berätta!',
+    headingMaybe: 'Ett kanske är ju nästan ett halvt ja.',
+    introMaybe: 'Fyll i ditt namn så skickar vi info när det finns mer att berätta.',
+    headingNo: 'Säg inte nej, säg kanske kanske kanske...',
+    introNoLine1: 'Vad tråkigt att du inte kan vara med på detta spektakulära firande.',
+    introNoLine2Before: 'Men det är inte försent att ändra dig, du borde kryssa ',
+    introNoLine2After: ' istället?',
+
+    thankYouHeadingYes: 'Härligt! 🥂',
+    thankYouHeadingMaybe: 'Vi håller tummarna! 🤗',
+    thankYouHeadingNo: 'Tack för ditt svar! 🙏',
+    moreGuestsPrompt: 'Fler festsugna?',
 
     submit: 'Skicka',
     submitted: 'Tack!',
     submitting: 'Skickar...',
+    submitError: 'Något gick fel när vi sparade. Försök igen.',
+
+    // Tack-state (visas efter inskickat svar)
+    thankYouTitle: 'Tack!',
+    thankYouInfoYes: 'Vi har fått ditt svar och ser fram emot att fira med dig. Mer info om tid, plats och vad som gäller kommer längre fram.',
+    thankYouInfoMaybe: 'Vi håller tummarna för att du kan komma och skicka mer info om festligheterna och lite längre fram. Vi kanske ses ändå?',
+    thankYouInfoNo: 'Om du ändå ändrar dig är du välkommen att skicka in en ny anmälan. 🤗',
+    thankYouSubmitAnother: 'Skicka in en anmälan till',
 
     email: 'E-post',
     emailPlaceholder: 'din@email.se',
@@ -74,9 +96,31 @@ export const translations = {
     sadEmoji: '😢',
     sadGreetingLabel: "Send a pre-anniversary greeting to Stoffe and we'll see you another day!",
 
+    headingYes: "Yeees, so glad you're coming! 🎉",
+    introYes: 'Fill in your guests’ names and we’ll send more info when there’s more to tell!',
+    headingMaybe: 'A maybe is almost a half yes.',
+    introMaybe: 'Fill in your name and we’ll send more info when there’s more to tell.',
+    headingNo: "Don't say no, say maybe maybe maybe...",
+    introNoLine1: "So sorry you can't join this spectacular celebration.",
+    introNoLine2Before: "It's not too late to change your mind — maybe tick ",
+    introNoLine2After: ' instead?',
+
+    thankYouHeadingYes: 'Lovely! 🥂',
+    thankYouHeadingMaybe: 'Fingers crossed! 🤗',
+    thankYouHeadingNo: 'Thanks for your reply! 🙏',
+    moreGuestsPrompt: 'More party people?',
+
     submit: 'Send',
     submitted: 'Thank you!',
     submitting: 'Sending...',
+    submitError: 'Something went wrong saving your response. Please try again.',
+
+    // Thank you state (shown after submission)
+    thankYouTitle: 'Thank you!',
+    thankYouInfoYes: "We've received your response and look forward to celebrating with you. More details about time, place and what to expect will follow.",
+    thankYouInfoMaybe: "Fingers crossed you can make it — we'll send more info about the festivities. Maybe we'll see you there?",
+    thankYouInfoNo: "If you change your mind, you're welcome to submit another response. 🤗",
+    thankYouSubmitAnother: 'Submit another response',
 
     email: 'Email',
     emailPlaceholder: 'your@email.com',

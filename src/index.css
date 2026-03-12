@@ -62,3 +62,39 @@
     font-family: 'Cormorant Garamond', serif;
   }
 }
+
+/* Thank-you modal (gold ticket) */
+.thank-you-gold {
+  background: linear-gradient(135deg, #d4a853 0%, #c9a227 25%, #b8860b 50%, #c9a227 75%, #d4a853 100%);
+  background-size: 200% 200%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.15), 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+.thank-you-edge {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 0 12px 0 rgba(255, 255, 255, 0.12);
+}
+.thank-you-sweep {
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    transparent 30%,
+    rgba(255, 255, 255, 0.25) 38%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.25) 62%,
+    transparent 70%,
+    transparent 100%
+  );
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  animation: thank-you-sweep 5s linear infinite;
+}
+@keyframes thank-you-sweep {
+  0% { background-position: -250% 0; }
+  10% { background-position: 250% 0; }
+  100% { background-position: 250% 0; }
+}
+
+/* GoldenBubbles */
+@keyframes Bubble-rise {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+}
