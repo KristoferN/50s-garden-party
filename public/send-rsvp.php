@@ -139,16 +139,30 @@ $emailSafe = $safe($email);
 // Confirmation email to the user – different intro for yes / maybe / no
 $toUser = $email;
 $subjectUser = 'Tack för din anmälan – Stoffe 50';
-$attendanceRaw = $data['attendance'] ?? '';
-$introUser = match ($attendanceRaw) {
-    'yes' => "Hej " . $firstName . "!\n\nTack för din anmälan – vad kul att du kommer! Vi har fått ditt svar och återkommer med mer info.\n\n",
-    'maybe' => "Hej " . $firstName . "!\n\nTack för din anmälan! Vi har fått ditt kanske och håller tummarna för att du kan komma. Vi återkommer med mer info.\n\n",
-    'no' => "Hej " . $firstName . "!\n\nTack för att du svarat även om du inte kan komma. Hoppas vi ses en annan gång!\n\n",
-    default => "Hej " . $firstName . "!\n\nTack för din anmälan. Vi har fått ditt svar.\n\n",
+$introUser = match ($data['attendance'] ?? '') {
+    'yes' => [
+        'intro' => "Hej " . $firstName . "!\n\nTack för din anmälan – vad kul att du kommer! Vi har fått ditt svar och återkommer med mer info.\n\n",
+        'attendance' => 'Ja',
+    ],
+    'maybe' => [
+        'intro' => "Hej " . $firstName . "!\n\nTack för din anmälan! Vi har fått ditt kanske och håller tummarna för att du kan komma. Vi återkommer med mer info.\n\n",
+        'attendance' => 'Kanske',
+    ],
+    'no' => [
+        'intro' => "Hej " . $firstName . "!\n\nTack för att du svarat även om du inte kan komma. Hoppas vi ses en annan gång!\n\n",
+        'attendance' => 'Nej',
+    ],
+    default => [
+        'intro' => "Hej " . $firstName . "!\n\nTack för din anmälan. Vi har fått ditt svar.\n\n",
+        'attendance' => '?',
+    ],
 };
-$bodyUser = $introUser;
-$bodyUser .= "Ditt svar: " . $attendance . "\n";
-$bodyUser .= "Namn: " . $nameLineSafe . "\n";
+
+$bodyUser = $introUser['intro'];
+$bodyUser .= "Festligheterna hålls i trädgården på Ottekilsvägen 6 i Bandhagen, från kl 15.00.\n\n";
+$bodyUser .= "Dina uppgifter:\n";
+$bodyUser .= "Kommer: " . $introUser['attendance'] . "\n";
+$bodyUser .= "Gäster: " . $nameLineSafe . "\n";
 if ($greetingSafe !== '') {
     $bodyUser .= "Hälsning: " . $greetingSafe . "\n";
 }
@@ -156,18 +170,17 @@ if ($editToken !== '' && $editBaseUrl !== '') {
     $editLink = rtrim($editBaseUrl, '/') . '?token=' . urlencode($editToken);
     $bodyUser .= "\nDu kan när som helst ändra din anmälan via denna länk:\n" . $editLink . "\n";
 }
-$bodyUser .= "\nHör av dig om något var fel.\n";
 
 // Notification to admin
 $toAdmin = ADMIN_EMAIL;
-$subjectAdmin = 'Ny anmälan: ' . $nameLineSafe . ' – ' . $attendance;
+$subjectAdmin = 'Ny anmälan: ' . $nameLineSafe . ' – ' . $introUser['attendance'];
 $bodyAdmin = "Ny RSVP-anmälan:\n\n";
 $bodyAdmin .= "E-post: " . $email . "\n";
-$bodyAdmin .= "Svar: " . $attendance . "\n";
+$bodyAdmin .= "Svar: " . $introUser['attendance'] . "\n";
 $bodyAdmin .= "Antal: " . $numberOfPeople . "\n";
-$bodyAdmin .= "Namn: " . $nameLineSafe . "\n";
+$bodyAdmin .= "Gäster: " . $nameLineSafe . "\n";
 $bodyAdmin .= "Hälsning: " . $greetingSafe . "\n";
-$bodyAdmin .= "\nTidpunkt: " . date('Y-m-d H:i:s') . "\n";
+$bodyAdmin .= "\nInskickat vid: " . date('Y-m-d H:i:s') . "\n";
 
 $sentUser = false;
 $sentAdmin = false;

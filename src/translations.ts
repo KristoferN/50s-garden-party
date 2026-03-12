@@ -18,7 +18,7 @@ export const translations = {
     seconds: 'sekunder',
 
     // Form
-    formTitle: 'Kan jag räkna med dig?',
+    formTitle: 'Ska vi räkna med dig?',
     attendLabel: 'Jag kommer!',
     optionYes: 'Ja, ja, jaaaaaaaaa!',
     optionMaybe: 'Kanske',
