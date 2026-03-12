@@ -60,7 +60,7 @@ export const translations = {
     loadingEdit: 'Laddar din anmälan...',
     editingExisting: 'Du redigerar din anmälan. Spara för att uppdatera.',
 
-    // Tack-state (visas efter inskickat svar)
+    // Thank you state (shown after submission)
     thankYouTitle: 'Tack!',
     thankYouInfoYes: 'Vi har fått ditt svar och ser fram emot att fira med dig. Mer info om tid, plats och vad som gäller kommer längre fram.',
     thankYouInfoMaybe: 'Vi håller tummarna för att du kan komma och skicka mer info om festligheterna och lite längre fram. Vi kanske ses ändå?',

@@ -1,20 +1,20 @@
 <?php
 /**
- * RSVP mail endpoint – bekräftelse till användaren + notis till admin.
- * Ladda upp till One.com (t.ex. webbrot eller egen mapp) och sätt ALLOWED_ORIGINS + ADMIN_EMAIL.
+ * RSVP mail endpoint – confirmation to the user + notification to admin.
+ * Upload to One.com (e.g. web root or a subfolder) and set ALLOWED_ORIGINS + ADMIN_EMAIL.
  *
- * Skydd: endast POST, Origin-koll, rate limit per IP, honeypot, validering.
+ * Protection: POST only, Origin check, rate limit per IP, honeypot, validation.
  */
 header('Content-Type: application/json; charset=utf-8');
 
-// --- Konfiguration (ändra vid behov) ---
+// --- Configuration (change as needed) ---
 define('ADMIN_EMAIL', 'fifty@shallowdreams.com');
 define('ALLOWED_ORIGINS', ['https://shallowdreams.com', 'https://www.shallowdreams.com', 'http://localhost:8080', 'http://localhost:5173']);
 define('RATE_LIMIT_MAX', 5);
-define('RATE_LIMIT_WINDOW', 3600); // sekunder (1 timme)
+define('RATE_LIMIT_WINDOW', 3600); // seconds (1 hour)
 define('RATE_LIMIT_DIR', __DIR__ . '/rate_limit');
 
-// --- CORS: tillåt endast våra sidor ---
+// --- CORS: allow only our sites ---
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '' && !in_array($origin, ALLOWED_ORIGINS, true)) {
     http_response_code(403);
@@ -37,7 +37,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Limit request body size (against DoS and memory use)
+$maxBodyLen = 64 * 1024; // 64 KB
+if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > $maxBodyLen) {
+    http_response_code(413);
+    echo json_encode(['ok' => false, 'error' => 'payload_too_large']);
+    exit;
+}
 $raw = file_get_contents('php://input');
+if (strlen($raw) > $maxBodyLen) {
+    http_response_code(413);
+    echo json_encode(['ok' => false, 'error' => 'payload_too_large']);
+    exit;
+}
 $data = json_decode($raw, true);
 if (!is_array($data)) {
     http_response_code(400);
@@ -45,7 +57,7 @@ if (!is_array($data)) {
     exit;
 }
 
-// Honeypot: fältet "website" ska vara tomt (bottar fyller ofta i det)
+// Honeypot: the "website" field must be empty (bots often fill it)
 if (!empty($data['website'] ?? '')) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'invalid']);
@@ -73,19 +85,27 @@ if (count($requests) >= RATE_LIMIT_MAX) {
 $requests[] = $now;
 file_put_contents($limitFile, json_encode(array_values($requests)));
 
-// Validering
+// Validation
 $email = trim($data['email'] ?? '');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'invalid_email']);
     exit;
 }
-$attendance = $data['attendance'] ?? '';
-if (!in_array($attendance, ['yes', 'maybe', 'no'], true)) {
+
+$attendance = match ($attendance) {
+    'yes' => 'Ja',
+    'maybe' => 'Kanske',
+    'no' => 'Nej',
+    default => '',
+};
+
+if ($attendance === '' || $attendance === null) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'invalid_attendance']);
     exit;
 }
+
 $names = $data['names'] ?? [];
 if (!is_array($names)) {
     $names = [];
@@ -102,14 +122,22 @@ if ($nameLine === '') {
 $editToken = $data['editToken'] ?? '';
 $editBaseUrl = trim($data['editBaseUrl'] ?? '');
 
-// Bekräftelsemail till användaren
+// Sanitize text that goes into the email body – avoid CRLF injection (treated as line breaks in the mail)
+$safe = static function (string $s): string {
+    return str_replace(["\r", "\n"], ' ', $s);
+};
+$nameLineSafe = $safe($nameLine);
+$greetingSafe = $safe($greeting);
+
+// Confirmation email to the user
 $toUser = $email;
 $subjectUser = 'Tack för din anmälan – Stoffe 50';
-$bodyUser = "Hej!\n\nTack för att du anmält dig. Vi har fått ditt svar och återkommer med mer info.\n\n";
-$bodyUser .= "Ditt svar: " . $attendance . "\n";
-$bodyUser .= "Namn: " . $nameLine . "\n";
-if ($greeting !== '') {
-    $bodyUser .= "Hälsning: " . $greeting . "\n";
+$bodyUser = "Hej {$emailSafe}!\n\nDin anmälan är mottagen, vad kul att du kommer!.\n\n";
+$bodyUser .= "Dina svar:\n\n";
+$bodyUser .= "Kommer: " . $attendance . "\n";
+$bodyUser .= "Namn: " . $nameLineSafe . "\n";
+if ($greetingSafe !== '') {
+    $bodyUser .= "Hälsning: " . $greetingSafe . "\n";
 }
 if ($editToken !== '' && $editBaseUrl !== '') {
     $editLink = rtrim($editBaseUrl, '/') . '?token=' . urlencode($editToken);
@@ -120,15 +148,15 @@ $bodyUser .= "\nHör av dig om något var fel.\n";
 $headers = "From: " . ADMIN_EMAIL . "\r\nReply-To: " . ADMIN_EMAIL . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
 $sentUser = @mail($toUser, $subjectUser, $bodyUser, $headers);
 
-// Notis till admin
+// Notification to admin
 $toAdmin = ADMIN_EMAIL;
-$subjectAdmin = 'Ny anmälan: ' . $nameLine . ' – ' . $attendance;
+$subjectAdmin = 'Ny anmälan: ' . $nameLineSafe . ' – ' . $attendance;
 $bodyAdmin = "Ny RSVP-anmälan:\n\n";
 $bodyAdmin .= "E-post: " . $email . "\n";
 $bodyAdmin .= "Svar: " . $attendance . "\n";
 $bodyAdmin .= "Antal: " . $numberOfPeople . "\n";
-$bodyAdmin .= "Namn: " . $nameLine . "\n";
-$bodyAdmin .= "Hälsning: " . $greeting . "\n";
+$bodyAdmin .= "Namn: " . $nameLineSafe . "\n";
+$bodyAdmin .= "Hälsning: " . $greetingSafe . "\n";
 $bodyAdmin .= "\nTidpunkt: " . date('Y-m-d H:i:s') . "\n";
 
 $sentAdmin = @mail($toAdmin, $subjectAdmin, $bodyAdmin, $headers);

@@ -1,5 +1,5 @@
--- Kör i Supabase: SQL Editor → New query → klistra in och kör
--- Skapar tabellen "rsvp" för att lagra svar från inbjudan
+-- Run in Supabase: SQL Editor → New query → paste and run
+-- Creates the "rsvp" table to store responses from the invite
 
 create table if not exists public.rsvp (
   id uuid primary key default gen_random_uuid(),
@@ -12,7 +12,7 @@ create table if not exists public.rsvp (
   created_at timestamptz not null default now()
 );
 
--- RLS: tillåt anonym insert (alla som har anon-nyckeln kan skicka RSVP)
+-- RLS: allow anonymous insert (anyone with the anon key can submit RSVP)
 alter table public.rsvp enable row level security;
 
 create policy "Allow anonymous insert"
@@ -20,7 +20,7 @@ create policy "Allow anonymous insert"
   to anon
   with check (true);
 
--- Om du vill att bara inloggade användare ska kunna läsa (valfritt)
+-- If you want only authenticated users to read (optional)
 -- create policy "Allow authenticated read"
 --   on public.rsvp for select
 --   to authenticated

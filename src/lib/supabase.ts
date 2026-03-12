@@ -29,7 +29,7 @@ export async function insertRSVP(data: RSVPRow): Promise<{ error: unknown }> {
   return { error: error ?? null };
 }
 
-/** Normaliserar rad från DB (Supabase kan returnera camelCase eller snake_case) */
+/** Normalize row from DB (Supabase may return camelCase or snake_case) */
 function normalizeRsvpRow(row: Record<string, unknown> | null): RSVPRowFromDb | null {
   if (!row || typeof row !== 'object') return null;
   const get = (a: string, b: string) => (row[a] ?? row[b]) as unknown;
@@ -59,7 +59,7 @@ export async function getRsvpByToken(token: string): Promise<{ data: RSVPRowFrom
   return { data: row, error: error ?? null };
 }
 
-/** Tar ut läsbart felmeddelande ur Supabase/PostgREST-fel */
+/** Extract a readable error message from Supabase/PostgREST errors */
 export function getErrorMessage(err: unknown): string {
   if (err && typeof err === 'object' && 'message' in err && typeof (err as { message: unknown }).message === 'string') {
     return (err as { message: string }).message;
@@ -68,7 +68,7 @@ export function getErrorMessage(err: unknown): string {
   return String(err);
 }
 
-/** Resultatkod när RPC returnerar 0 uppdaterade rader */
+/** Result code when RPC returns 0 updated rows */
 export const UPDATE_NO_ROWS = 'NO_ROWS_UPDATED';
 
 export async function updateRsvpByToken(
@@ -80,7 +80,7 @@ export async function updateRsvpByToken(
     return { error: new Error('Supabase not configured'), message: 'Supabase not configured' };
   }
 
-  // 1) Försök RPC som returnerar antal uppdaterade rader (kräver migration update_rsvp_by_token)
+  // 1) Try RPC that returns number of updated rows (requires update_rsvp_by_token migration)
   const { data: rowCount, error: rpcError } = await supabase.rpc('update_rsvp_by_token', {
     p_token: token,
     p_attendance: data.attendance,
@@ -108,7 +108,7 @@ export async function updateRsvpByToken(
     return { error: rpcError, message: getErrorMessage(rpcError) };
   }
 
-  // 2) Fallback: direkt UPDATE om RPC saknas (ingen verifiering av antal rader)
+  // 2) Fallback: direct UPDATE when RPC is missing (no row count verification)
   const { error } = await supabase
     .from(config.supabaseTable)
     .update({

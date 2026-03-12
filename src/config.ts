@@ -8,7 +8,7 @@ export const config = {
   
   // Email / API
   adminEmail: 'fifty@shallowdreams.com',
-  // PHP-endpoint för RSVP-mail (bekräftelse + notis). Sätt VITE_RSVP_MAIL_ENDPOINT i .env eller lämna tom för att stänga av.
+  // PHP endpoint for RSVP mail (confirmation + notification). Set VITE_RSVP_MAIL_ENDPOINT in .env or leave empty to disable.
   rsvpMailEndpoint: (import.meta.env.VITE_RSVP_MAIL_ENDPOINT ?? 'https://shallowdreams.com/fest/send-rsvp.php').trim() || '',
   
   // Supabase (optional — set in .env). Use Publishable key (sb_publishable_…) or legacy anon JWT.

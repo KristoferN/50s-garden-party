@@ -1,14 +1,14 @@
--- Redigera anmälan via länk i bekräftelsemailet (inga undersidor – samma sida med ?token=...)
--- Kör i Supabase: SQL Editor → New query → klistra in och kör
+-- Edit response via link in confirmation email (no subpages – same page with ?token=...)
+-- Run in Supabase: SQL Editor → New query → paste and run
 
--- Kolumn för unik redigeringslänk (ny rader får token vid insert)
+-- Column for unique edit link (new rows get token on insert)
 alter table public.rsvp
   add column if not exists edit_token text unique;
 
--- Befintliga rader kan få token vid nästa update eller lämnas null (då inte redigerbara)
+-- Existing rows can get a token on next update or stay null (then not editable)
 create unique index if not exists rsvp_edit_token_key on public.rsvp (edit_token) where edit_token is not null;
 
--- RPC: hämta en anmälan via token (anon får bara denna rad)
+-- RPC: fetch one response by token (anon only gets this row)
 create or replace function public.get_rsvp_by_token(token text)
 returns setof public.rsvp
 language sql
@@ -20,7 +20,7 @@ $$;
 
 grant execute on function public.get_rsvp_by_token(text) to anon;
 
--- RPC: uppdatera en anmälan via token och returnera antal uppdaterade rader (0 = ingen träff, 1 = ok)
+-- RPC: update one response by token and return number of updated rows (0 = no match, 1 = ok)
 create or replace function public.update_rsvp_by_token(
   p_token text,
   p_attendance text,
@@ -54,7 +54,7 @@ $$;
 
 grant execute on function public.update_rsvp_by_token(text, text, int, jsonb, text, text, timestamptz) to anon;
 
--- RLS: anon får uppdatera rader som har edit_token (de kan bara träffa sin egen via .eq('edit_token', token))
+-- RLS: anon may update rows that have edit_token (they can only match their own via .eq('edit_token', token))
 create policy "Allow anonymous update by edit_token"
   on public.rsvp for update
   to anon

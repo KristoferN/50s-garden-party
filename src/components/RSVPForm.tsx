@@ -185,7 +185,7 @@ const RSVPForm = () => {
       >
         <h2 className="text-3xl font-semibold text-primary mb-8">{t.formTitle}</h2>
 
-        {/* Honeypot – dolt för användare, bottar fyller ofta i */}
+        {/* Honeypot – hidden from users, bots often fill it */}
         <div className="absolute -left-[9999px] w-1 h-1 overflow-hidden" aria-hidden>
           <label htmlFor="website">Lämna tom</label>
           <input

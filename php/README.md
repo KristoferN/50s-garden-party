@@ -1,13 +1,13 @@
 # RSVP mail (PHP)
 
-Ladda upp till One.com (samma domän som inbjudan, t.ex. `shallowdreams.com`):
+Upload to One.com (same domain as the invite, e.g. `shallowdreams.com`):
 
-1. Ladda upp `send-rsvp.php` till webbroten eller en undermapp (t.ex. `https://shallowdreams.com/send-rsvp.php`).
-2. Redigera överst i filen om det behövs:
-   - `ADMIN_EMAIL` – din e-post för notiser.
-   - `ALLOWED_ORIGINS` – lägg till domänen där inbjudan ligger (och `http://localhost:8080` för utveckling).
-3. Skapa mappen `rate_limit` i samma katalog som `send-rsvp.php` (eller se till att PHP kan skapa den). Den används för rate limiting.
+1. Upload `send-rsvp.php` to the web root or a subfolder (e.g. `https://shallowdreams.com/send-rsvp.php`).
+2. Edit at the top of the file if needed:
+   - `ADMIN_EMAIL` – your email for notifications.
+   - `ALLOWED_ORIGINS` – add the domain where the invite is hosted (and `http://localhost:8080` for development).
+3. Create the `rate_limit` folder in the same directory as `send-rsvp.php` (or ensure PHP can create it). It is used for rate limiting.
 
-Frontend anropar endpoint:en med POST och JSON efter lyckad sparning i Supabase. Om du vill stänga av mail sätt `VITE_RSVP_MAIL_ENDPOINT=` (tom) i `.env`.
+The frontend calls the endpoint with POST and JSON after a successful save in Supabase. To disable mail, set `VITE_RSVP_MAIL_ENDPOINT=` (empty) in `.env`.
 
-Bekräftelsemailet innehåller en länk med `?token=...` så att användaren kan ladda samma sida och redigera sin anmälan (samma URL, ingen undersida). Frontend skickar `editToken` och `editBaseUrl` i POST-body så att PHP kan bygga länken.
+The confirmation email includes a link with `?token=...` so the user can load the same page and edit their response (same URL, no subpage). The frontend sends `editToken` and `editBaseUrl` in the POST body so PHP can build the link.
