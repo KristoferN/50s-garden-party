@@ -29,10 +29,10 @@ export const translations = {
     ourNames: 'Våra namn',
     addGuest: 'Lägg till en gäst',
     removeGuest: 'Ta bort',
-    greetingLabel: 'Födelsedagshälsning i förskott!',
+    greetingLabel: 'Förskotts-födelsedagshälsning!',
     greetingPlaceholder: 'Skriv en födelsedagshälsning',
 
-    sadMessage: 'Åh, så synd att du inte kan vara med på denna spektakulära fest.',
+    sadMessage: 'Åh, så synd att du inte kan vara med på denna spektakulösa födelsedagsfest.',
     sadEmoji: '😢',
     sadGreetingLabel: 'Men skicka gärna ett födelsedagshälsning i förskott och så ses vi en annan dag (eller om du ändrar dig)!',
 

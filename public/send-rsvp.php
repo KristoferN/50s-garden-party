@@ -1,7 +1,7 @@
 <?php
 /**
  * RSVP mail endpoint – confirmation to the user + notification to admin.
- * Upload to One.com (e.g. web root or a subfolder) and set ALLOWED_ORIGINS + ADMIN_EMAIL.
+ * Deployed with the frontend (in same folder). Set ALLOWED_ORIGINS + ADMIN_EMAIL.
  *
  * Protection: POST only, Origin check, rate limit per IP, honeypot, validation.
  */
@@ -13,6 +13,11 @@ define('ALLOWED_ORIGINS', ['https://shallowdreams.com', 'https://www.shallowdrea
 define('RATE_LIMIT_MAX', 5);
 define('RATE_LIMIT_WINDOW', 3600); // seconds (1 hour)
 define('RATE_LIMIT_DIR', __DIR__ . '/rate_limit');
+// Maileroo API (faster delivery). Key from env MAILEROO_API_KEY or from file .maileroo_key in this folder; leave empty to use PHP mail()
+$mailerooKeyFile = __DIR__ . '/.maileroo_key';
+$mailerooKey = file_exists($mailerooKeyFile) ? trim((string) file_get_contents($mailerooKeyFile)) : (getenv('MAILEROO_API_KEY') ?: '');
+define('MAILEROO_API_KEY', $mailerooKey);
+define('MAILEROO_FROM_NAME', 'Stoffe 50');
 
 // --- CORS: allow only our sites ---
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -153,9 +158,6 @@ if ($editToken !== '' && $editBaseUrl !== '') {
 }
 $bodyUser .= "\nHör av dig om något var fel.\n";
 
-$headers = "From: " . ADMIN_EMAIL . "\r\nReply-To: " . ADMIN_EMAIL . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-$sentUser = @mail($toUser, $subjectUser, $bodyUser, $headers);
-
 // Notification to admin
 $toAdmin = ADMIN_EMAIL;
 $subjectAdmin = 'Ny anmälan: ' . $nameLineSafe . ' – ' . $attendance;
@@ -167,11 +169,67 @@ $bodyAdmin .= "Namn: " . $nameLineSafe . "\n";
 $bodyAdmin .= "Hälsning: " . $greetingSafe . "\n";
 $bodyAdmin .= "\nTidpunkt: " . date('Y-m-d H:i:s') . "\n";
 
-$sentAdmin = @mail($toAdmin, $subjectAdmin, $bodyAdmin, $headers);
+$sentUser = false;
+$sentAdmin = false;
+$lastMailerooError = null;
+
+if (MAILEROO_API_KEY !== '') {
+    $debugLog = __DIR__ . '/maileroo_debug.log';
+    $logMaileroo = static function (string $to, string $subject, int $statusCode, string $responseBody) use ($debugLog): void {
+        $line = date('Y-m-d H:i:s') . " | to={$to} | subject=" . str_replace("\n", ' ', $subject) . " | HTTP {$statusCode} | " . str_replace("\n", ' ', trim($responseBody)) . "\n";
+        @file_put_contents($debugLog, $line, FILE_APPEND | LOCK_EX);
+    };
+
+    // Send via Maileroo API (https://maileroo.com/docs/email-api/send-basic-email/)
+    $sendMaileroo = static function (string $toAddress, string $subject, string $plainBody) use ($debugLog, $logMaileroo, &$lastMailerooError): bool {
+        $payload = [
+            'from' => ['address' => ADMIN_EMAIL, 'display_name' => MAILEROO_FROM_NAME],
+            'to' => [['address' => $toAddress]],
+            'subject' => $subject,
+            'plain' => $plainBody,
+        ];
+        $ctx = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\nX-Api-Key: " . MAILEROO_API_KEY,
+                'content' => json_encode($payload),
+                'timeout' => 10,
+            ],
+        ]);
+        $result = @file_get_contents('https://smtp.maileroo.com/api/v2/emails', false, $ctx);
+        $statusCode = 0;
+        if (isset($http_response_header[0]) && preg_match('/\d{3}/', $http_response_header[0], $m)) {
+            $statusCode = (int) $m[0];
+        }
+        $responseBody = $result !== false ? $result : (error_get_last()['message'] ?? 'request failed');
+        $logMaileroo($toAddress, $subject, $statusCode, $responseBody);
+
+        if ($result === false) {
+            $lastMailerooError = 'Request failed (no response). Check maileroo_debug.log.';
+            return false;
+        }
+        $json = json_decode($result, true);
+        $ok = isset($json['success']) && $json['success'] === true;
+        if (!$ok) {
+            $lastMailerooError = isset($json['message']) ? 'Maileroo: ' . $json['message'] : 'Maileroo: ' . substr($responseBody, 0, 200);
+        }
+        return $ok;
+    };
+    $sentUser = $sendMaileroo($toUser, $subjectUser, $bodyUser);
+    $sentAdmin = $sendMaileroo($toAdmin, $subjectAdmin, $bodyAdmin);
+} else {
+    $headers = "From: " . ADMIN_EMAIL . "\r\nReply-To: " . ADMIN_EMAIL . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+    $sentUser = @mail($toUser, $subjectUser, $bodyUser, $headers);
+    $sentAdmin = @mail($toAdmin, $subjectAdmin, $bodyAdmin, $headers);
+}
 
 if (!$sentUser && !$sentAdmin) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'mail_failed']);
+    $err = ['ok' => false, 'error' => 'mail_failed'];
+    if ($lastMailerooError !== null) {
+        $err['detail'] = $lastMailerooError;
+    }
+    echo json_encode($err);
     exit;
 }
 

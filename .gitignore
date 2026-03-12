@@ -26,5 +26,7 @@ dist-ssr
 *.sw?
 .history
 
-# PHP rate limit data (One.com skapar denna mapp)
-php/rate_limit/
+# PHP rate limit + Maileroo key + debug log (same folder as send-rsvp.php in public/ and in dist/ on server)
+public/rate_limit/
+public/.maileroo_key
+public/maileroo_debug.log
