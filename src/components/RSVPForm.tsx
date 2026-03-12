@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { config } from '@/config';
+import { insertRSVP } from '@/lib/supabase';
 import GoldenMotes from './GoldenMotes';
 
 type Attendance = 'yes' | 'maybe' | 'no' | null;
@@ -45,13 +46,15 @@ const RSVPForm = () => {
     };
 
     try {
-      // If Supabase is configured, use it
       if (config.supabaseUrl && config.supabaseAnonKey) {
-        // Dynamic import — install @supabase/supabase-js to enable
-        // const { createClient } = await import('@supabase/supabase-js');
-        // const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
-        // await supabase.from(config.supabaseTable).insert([payload]);
-        console.log('Supabase configured but @supabase/supabase-js not installed. Payload:', payload);
+        await insertRSVP({
+          attendance: attendance!,
+          numberOfPeople: attendance === 'no' ? 0 : numberOfPeople,
+          names: attendance === 'no' ? [] : names.filter(Boolean),
+          greeting,
+          email,
+          submittedAt: payload.submittedAt,
+        });
       }
 
       // Send mail via AJAX fallback

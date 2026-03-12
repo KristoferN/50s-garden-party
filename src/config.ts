@@ -11,9 +11,9 @@ export const config = {
   // Fallback AJAX endpoint for sending mail
   mailEndpoint: 'https://shallowdreams.com',
   
-  // Supabase (optional — fill in to enable DB storage)
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  // Supabase (optional — set in .env). Use Publishable key (sb_publishable_…) or legacy anon JWT.
+  supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
+  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
   supabaseTable: 'rsvp',
 
   // Default language: 'sv' or 'en'
