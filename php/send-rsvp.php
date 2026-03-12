@@ -93,7 +93,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-$attendance = match ($attendance) {
+$attendance = match ($data['attendance'] ?? '') {
     'yes' => 'Ja',
     'maybe' => 'Kanske',
     'no' => 'Nej',
@@ -127,14 +127,22 @@ $safe = static function (string $s): string {
     return str_replace(["\r", "\n"], ' ', $s);
 };
 $nameLineSafe = $safe($nameLine);
+$firstName = trim((string) strstr($nameLineSafe . ',', ',', true));
 $greetingSafe = $safe($greeting);
+$emailSafe = $safe($email);
 
-// Confirmation email to the user
+// Confirmation email to the user – different intro for yes / maybe / no
 $toUser = $email;
 $subjectUser = 'Tack för din anmälan – Stoffe 50';
-$bodyUser = "Hej {$emailSafe}!\n\nDin anmälan är mottagen, vad kul att du kommer!.\n\n";
-$bodyUser .= "Dina svar:\n\n";
-$bodyUser .= "Kommer: " . $attendance . "\n";
+$attendanceRaw = $data['attendance'] ?? '';
+$introUser = match ($attendanceRaw) {
+    'yes' => "Hej " . $firstName . "!\n\nTack för din anmälan – vad kul att du kommer! Vi har fått ditt svar och återkommer med mer info.\n\n",
+    'maybe' => "Hej " . $firstName . "!\n\nTack för din anmälan! Vi har fått ditt kanske och håller tummarna för att du kan komma. Vi återkommer med mer info.\n\n",
+    'no' => "Hej " . $firstName . "!\n\nTack för att du svarat även om du inte kan komma. Hoppas vi ses en annan gång!\n\n",
+    default => "Hej " . $firstName . "!\n\nTack för din anmälan. Vi har fått ditt svar.\n\n",
+};
+$bodyUser = $introUser;
+$bodyUser .= "Ditt svar: " . $attendance . "\n";
 $bodyUser .= "Namn: " . $nameLineSafe . "\n";
 if ($greetingSafe !== '') {
     $bodyUser .= "Hälsning: " . $greetingSafe . "\n";
