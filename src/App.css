@@ -40,3 +40,22 @@
 .read-the-docs {
   color: #888;
 }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-18deg); }
+  40% { transform: rotate(13deg); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(11deg); }
+}
+body {
+  /*
+  animation: wiggle 2.5s ease-in-out infinite;
+  transform-origin: 50% 60%;
+  */
+}
+.animate-wiggle {
+  display: inline-block;
+  animation: wiggle 2.5s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}

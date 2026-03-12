@@ -25,7 +25,7 @@ const Countdown = () => {
   const pad = (n: number) => String(n).padStart(2, '0');
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 text-right" style={{ fontFamily: 'Lato, sans-serif' }}>
+    <div className="fixed bg-background/50 backdrop-blur-sm rounded-full p-2 bottom-6 right-6 z-50 text-right" style={{ fontFamily: 'Lato, sans-serif' }}>
       <div className="flex gap-3 text-xs tracking-widest text-muted-foreground">
         <div className="flex flex-col items-center">
           <span className="text-lg font-light text-foreground tabular-nums">{pad(timeLeft.days)}</span>

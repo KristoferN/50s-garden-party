@@ -14,9 +14,9 @@ const Index = () => {
       <main className="mx-auto max-w-[700px] px-6 py-20 pb-32">
         {/* Hero */}
         <section className="text-center mb-20">
-          <div className="text-5xl mb-6">{t.heroEmoji}</div>
+          <div className="text-9xl mb-6"><span className="animate-wiggle">{t.heroEmoji}</span></div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold text-primary leading-tight mb-4">
-            {t.headline}
+            <div dangerouslySetInnerHTML={{ __html: t.headline }} />
           </h1>
           <p className="text-xl sm:text-2xl text-foreground font-light mb-2" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
             {t.subheadline}

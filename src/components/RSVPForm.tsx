@@ -17,8 +17,14 @@ const RSVPForm = () => {
 
   const hasGuests = names.length > 1;
 
-  const addGuest = () => setNames([...names, '']);
-  const removeGuest = (i: number) => setNames(names.filter((_, idx) => idx !== i));
+  const addGuest = () => {
+    setNames([...names, '']);
+    setNumberOfPeople(numberOfPeople + 1);
+  }
+  const removeGuest = (i: number) => {
+    setNames(names.filter((_, idx) => idx !== i));
+    setNumberOfPeople(numberOfPeople - 1);
+  }
   const updateName = (i: number, v: string) => {
     const copy = [...names];
     copy[i] = v;
@@ -108,24 +114,26 @@ const RSVPForm = () => {
         {/* Yes / Maybe fields */}
         {(attendance === 'yes' || attendance === 'maybe') && (
           <div className="space-y-6 mb-8">
-            {/* Number of people */}
-            <div>
-              <label className="block text-sm font-medium mb-2">{t.numberOfPeople}</label>
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={numberOfPeople}
-                onChange={(e) => setNumberOfPeople(parseInt(e.target.value) || 1)}
-                className="w-24 rounded-sm border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-
             {/* Names */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                {hasGuests ? t.ourNames : t.myName}
-              </label>
+              <div className="flex justify-between">
+                <label className="block text-sm font-medium mb-2 text-left">
+                  {hasGuests ? t.ourNames : t.myName}
+                </label>
+
+                {/* Number of people */}
+                <label className="block text-sm font-medium mb-2 text-right">
+                  {t.numberOfPeople}: <span className="text-primary">{numberOfPeople}</span>
+                </label>
+                <input
+                  type="hidden"
+                  min={1}
+                  max={20}
+                  value={numberOfPeople}
+                  onChange={(e) => setNumberOfPeople(parseInt(e.target.value) || 1)}
+                  className="w-24 rounded-sm border border-border bg-background px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
               {names.map((name, i) => (
                 <div key={i} className="flex gap-2 mb-2">
                   <input
@@ -146,30 +154,34 @@ const RSVPForm = () => {
                   )}
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={addGuest}
-                className="text-sm text-primary hover:text-primary/80 transition-colors mt-1"
-              >
-                + {t.addGuest}
-              </button>
+              <div className="flex justify-between">
+                <button
+                  type="button"
+                  onClick={addGuest}
+                  className="text-sm text-primary hover:text-primary/80 transition-colors mt-1 text-left w-50"
+                >
+                  + {t.addGuest}
+                </button>
+                </div>
+
             </div>
 
             {/* Email */}
             <div>
-              <label className="block text-sm font-medium mb-2">{t.email}</label>
+              <label className="block text-sm font-medium mb-2 text-left">{t.email}</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.emailPlaceholder}
+                required
                 className="w-full rounded-sm border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
             {/* Greeting */}
             <div>
-              <label className="block text-sm font-medium mb-2">{t.greetingLabel}</label>
+              <label className="block text-sm font-medium mb-2 text-left">{t.greetingLabel}</label>
               <textarea
                 value={greeting}
                 onChange={(e) => setGreeting(e.target.value)}

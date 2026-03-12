@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Låt befintliga filer och mappar serveras (t.ex. assets, favicon, robots.txt)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # Alla andra sökvägar → index.html (SPA)
+  RewriteRule . /index.html [L]
+</IfModule>

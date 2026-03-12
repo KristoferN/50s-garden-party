@@ -4,7 +4,7 @@
 
 export const config = {
   // Event details
-  eventDate: new Date('2030-05-25T18:00:00'),
+  eventDate: new Date('2026-05-30T13:00:00'),
   
   // Email / API
   adminEmail: 'fifty@shallowdreams.com',

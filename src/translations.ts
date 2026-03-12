@@ -7,9 +7,9 @@ export type Language = 'sv' | 'en';
 export const translations = {
   sv: {
     heroEmoji: '🥂',
-    headline: 'Save the date — 25.05.30',
-    subheadline: 'Grattis på 50-årsdagen Stoffe',
-    location: 'Bandhagen',
+    headline: 'Save the date: <span style="white-space: nowrap;">30/5-26</span>',
+    subheadline: 'Vi gratulerar Stoffe fyllda 50 år!',
+    location: 'Baksidan av Bandhagen',
 
     // Countdown
     days: 'dagar',
@@ -20,7 +20,7 @@ export const translations = {
     // Form
     formTitle: 'Föranmälan!',
     attendLabel: 'Jag kommer!',
-    optionYes: 'Ja, ja, jaaa!',
+    optionYes: 'Ja, ja, jaaaaaaaaa!',
     optionMaybe: 'Kanske',
     optionNo: 'Nej, tyvärr inte',
 
@@ -34,18 +34,18 @@ export const translations = {
 
     sadMessage: 'Åh, så synd att du inte kan vara med på denna spektakulära fest.',
     sadEmoji: '😢',
-    sadGreetingLabel: 'Skicka en förfirningsgrattis till Stoffe så ses vi en annan dag!',
+    sadGreetingLabel: 'Men skicka gärna ett förfirnings-grattis till Stoffe och så ses vi en annan dag!',
 
     submit: 'Skicka',
     submitted: 'Tack!',
     submitting: 'Skickar...',
 
-    email: 'E-post (valfritt)',
+    email: 'E-post',
     emailPlaceholder: 'din@email.se',
   },
   en: {
     heroEmoji: '🥂',
-    headline: 'Save the date — 25.05.30',
+    headline: 'Save the date — 30/5-26',
     subheadline: 'Happy 50th Anniversary, Stoffe',
     location: 'Bandhagen',
 
@@ -78,7 +78,7 @@ export const translations = {
     submitted: 'Thank you!',
     submitting: 'Sending...',
 
-    email: 'Email (optional)',
+    email: 'Email',
     emailPlaceholder: 'your@email.com',
   },
 } as const;
