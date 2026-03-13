@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -78,6 +79,15 @@ const RSVPForm = () => {
     fire({ particleCount: 250, spread: 70, origin: { x: 0.5, y: 0.45 }, startVelocity: 28, gravity: 1.2, scalar: 0.9 });
     setTimeout(() => fire({ particleCount: 90, spread: 120, origin: { x: 0.4, y: 0.5 }, startVelocity: 22, gravity: 1.3 }), 120);
     setTimeout(() => fire({ particleCount: 90, spread: 120, origin: { x: 0.6, y: 0.5 }, startVelocity: 22, gravity: 1.3 }), 240);
+    // Keep confetti above thank-you modal (z-[100])
+    const raiseConfettiZ = () => {
+      document.querySelectorAll('body > canvas').forEach((el) => {
+        (el as HTMLElement).style.zIndex = '110';
+      });
+    };
+    requestAnimationFrame(raiseConfettiZ);
+    setTimeout(raiseConfettiZ, 150);
+    setTimeout(raiseConfettiZ, 350);
   };
 
   const addGuest = () => {
@@ -398,18 +408,20 @@ const RSVPForm = () => {
         )}
       </form>
 
-      {submitted && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-6"
-          aria-modal
-          role="dialog"
-          aria-labelledby="thank-you-title"
-        >
-          {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
+      {submitted &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 flex items-center justify-center p-6 z-[100] isolate"
+            aria-modal
+            role="dialog"
+            aria-labelledby="thank-you-title"
+          >
+            {/* Backdrop — solid + blur so it's always visible and not affected by parent stacking */}
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" />
 
-          {/* Gold paper card with shimmer */}
-          <div className="thank-you-gold relative z-10 max-w-md w-full rounded-lg px-8 py-10 text-center shadow-2xl overflow-hidden">
+            {/* Gold paper card with shimmer */}
+            <div className="thank-you-gold relative z-10 max-w-md w-full rounded-lg px-8 py-10 text-center shadow-2xl overflow-hidden">
             <button
               type="button"
               onClick={closeModalAndResetForm}
@@ -461,8 +473,9 @@ const RSVPForm = () => {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+        )}
     </div>
   );
 };
