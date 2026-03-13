@@ -26,6 +26,8 @@ const Index = () => {
             Kom som du är, kanske för en stund, kanske hela kvällen!
             <br />
             OSA redan nu, eller senast 16/5, jag hoppas att vi ses! 🥂
+            <br /><br />
+            <em>PS. Du får självklart ta med dig respektive eller familj, men lägg gärna till deras namn nedan så att vi vet hur många vi planerar för.</em>
           </p>
           <p className="text-muted-foreground tracking-widest uppercase text-sm">
             När? 30/5 kl 15<br />
