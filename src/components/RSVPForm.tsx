@@ -27,6 +27,7 @@ const RSVPForm = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorDetail, setSubmitErrorDetail] = useState<string | null>(null);
   const [editToken, setEditToken] = useState<string | null>(null);
+  const [submittedEditToken, setSubmittedEditToken] = useState<string | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(!!urlToken);
   const fieldsSectionRef = useRef<HTMLDivElement>(null);
 
@@ -58,6 +59,7 @@ const RSVPForm = () => {
 
   const closeModalAndResetForm = () => {
     setSubmitted(false);
+    setSubmittedEditToken(null);
     setSubmitError(null);
     setEditToken(null);
     setAttendance(null);
@@ -102,7 +104,7 @@ const RSVPForm = () => {
     const payload = {
       attendance: attendance!,
       numberOfPeople: attendance === 'no' ? 0 : numberOfPeople,
-      names: attendance === 'no' ? [] : names.filter(Boolean),
+      names: attendance === 'no' ? names.filter(Boolean).slice(0, 1) : names.filter(Boolean),
       greeting,
       email,
       submittedAt,
@@ -161,6 +163,8 @@ const RSVPForm = () => {
 
     setSubmitting(false);
     setSubmitted(true);
+    if (tokenForEmail) setSubmittedEditToken(tokenForEmail);
+    else if (editToken) setSubmittedEditToken(editToken);
     fireConfetti(attendance === 'no' ? 'gray' : 'gold');
   };
 
@@ -430,6 +434,17 @@ const RSVPForm = () => {
               {!editToken && (
                 <p className="text-amber-900/90 text-sm leading-relaxed">
                   {t[`thankYouInfo${attendance!.charAt(0).toUpperCase() + attendance!.slice(1)}`]}
+                </p>
+              )}
+              {(submittedEditToken || editToken) && (
+                <p className="text-amber-900/90 text-sm leading-relaxed">
+                  {t.thankYouEditLinkIntro}{' '}
+                  <a
+                    href={typeof window !== 'undefined' ? `${window.location.origin}/fest?token=${submittedEditToken || editToken}` : '#'}
+                    className="text-amber-900 underline font-medium"
+                  >
+                    {t.thankYouEditLink}
+                  </a>
                 </p>
               )}
               {!editToken && attendance === 'yes' && (

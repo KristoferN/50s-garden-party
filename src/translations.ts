@@ -62,12 +62,14 @@ export const translations = {
 
     // Thank you state (shown after submission)
     thankYouTitle: 'Tack!',
-    thankYouInfoYes: 'Ditt svar har mottagits och vi ser fram emot att fira med dig. Ytterligare info om kvällens innehåll kommer längre fram.',
+    thankYouInfoYes: 'Ditt svar har mottagits och vi ser fram emot att fira med dig. Ytterligare info om kvällens innehåll kommer lite längre fram.',
     thankYouInfoMaybe: 'Vi håller tummarna för att du kan komma och skicka mer info om festligheterna och lite längre fram. Vi kanske ses ändå?',
     thankYouInfoNo: 'Om du ändå ändrar dig är du välkommen att skicka in en ny anmälan. 🤗',
     thankYouSubmitAnother: 'Skicka in en anmälan till',
     thankYouUpdated: 'Din anmälan har blivit uppdaterad.',
     thankYouClose: 'Stäng',
+    thankYouEditLinkIntro: 'Du kan ändra ditt svar senare via',
+    thankYouEditLink: 'denna länk',
 
     email: 'E-post',
     emailPlaceholder: 'din@email.se',
@@ -135,6 +137,8 @@ export const translations = {
     thankYouSubmitAnother: 'Submit another response',
     thankYouUpdated: 'Your response has been updated.',
     thankYouClose: 'Close',
+    thankYouEditLinkIntro: 'You can change your response later via',
+    thankYouEditLink: 'this link',
 
     email: 'Email',
     emailPlaceholder: 'your@email.com',
