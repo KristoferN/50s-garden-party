@@ -336,7 +336,7 @@ const RSVPForm = () => {
             <p className="!m-0">
               {t.introNoLine1}
               <br />
-              {t.introNoLine2Before}<em>{t.optionMaybe}</em>{t.introNoLine2After}
+              {t.introNoLine2Before}<em>{t.optionMaybe.toLowerCase()}</em>{t.introNoLine2After}
             </p>
 
             {/* Name — same as maybe */}
