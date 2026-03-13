@@ -23,7 +23,9 @@ const Index = () => {
             Vi börjar kl 15 med familjevänlig atmosfär och fortsätter så länge som vi orkar och vill. 
             Det kommer serveras dryck, tilltugg, lite mat och säkert något att dansa till i härliga vänners sällskap.
             <br /><br />
-            Mer info kommer snart, men OSA redan nu om det låter bra - annars senast 15/5, jag hoppas att vi ses! 🥂
+            Kom som du är, kanske för en stund, kanske hela kvällen!
+            <br />
+            OSA redan nu, eller senast 16/5, jag hoppas att vi ses! 🥂
           </p>
           <p className="text-muted-foreground tracking-widest uppercase text-sm">
             När? 30/5 kl 15<br />

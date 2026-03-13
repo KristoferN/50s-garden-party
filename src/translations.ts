@@ -7,9 +7,9 @@ export type Language = 'sv' | 'en';
 export const translations = {
   sv: {
     heroEmoji: '🥂',
-    headline: 'Save the date',
+    headline: 'Dags att fira',
     subheadline: 'Kom och gratulera Stoffe fyllda 50 år!',
-    location: 'I Trädgården',
+    location: 'I Trädgården, Bandhagen',
 
     // Countdown
     days: 'dagar',
@@ -30,22 +30,22 @@ export const translations = {
     addGuest: 'Lägg till en gäst',
     removeGuest: 'Ta bort',
     greetingLabel: 'Förskotts-födelsedagshälsning!',
-    greetingPlaceholder: 'Skriv en födelsedagshälsning',
+    greetingPlaceholder: 'Skriv en födelsedagshälsning eller något annat du vill dela med dig av till Stoffe!',
 
     sadMessage: 'Åh, så synd att du inte kan vara med på denna spektakulösa födelsedagsfest.',
     sadEmoji: '😢',
-    sadGreetingLabel: 'Men skicka gärna ett födelsedagshälsning i förskott och så ses vi en annan dag (eller om du ändrar dig)!',
+    sadGreetingLabel: 'Skriv en födelsedagshälsning eller något annat du vill dela med dig av till Stoffe och så ses vi en annan dag (eller om du ändrar dig)!',
 
     headingYes: 'Jaaaaaaa, vad kul att du kommer! 🎉',
-    introYes: 'Fyll i dina gästers namn så skickar vi info när det finns mer att berätta!',
+    introYes: 'Fyll i dina gästers namn så vi kan planera bubbel och annat som behövs!',
     headingMaybe: 'Ett kanske är ju nästan ett halvt ja.',
-    introMaybe: 'Fyll i ditt namn så skickar vi info när det finns mer att berätta.',
+    introMaybe: 'Fyll i ditt namn så skickar vi mer info och en påminnelse lite längre fram.',
     headingNo: 'Säg inte nej, säg kanske kanske kanske...',
     introNoLine1: 'Vad tråkigt att du inte kan vara med på detta spektakulära firande.',
     introNoLine2Before: 'Men det är inte försent att ändra dig, du borde kryssa ',
     introNoLine2After: ' istället?',
 
-    thankYouHeadingYes: 'Härligt! 🥂',
+    thankYouHeadingYes: 'Härliga tider! 🥂',
     thankYouHeadingMaybe: 'Vi håller tummarna! 🤗',
     thankYouHeadingNo: 'Tack för ditt svar! 🙏',
     thankYouHeadingUpdated: 'TADA! 🤗',
@@ -62,7 +62,7 @@ export const translations = {
 
     // Thank you state (shown after submission)
     thankYouTitle: 'Tack!',
-    thankYouInfoYes: 'Vi har fått ditt svar och ser fram emot att fira med dig. Mer info om tid, plats och vad som gäller kommer längre fram.',
+    thankYouInfoYes: 'Ditt svar har mottagits och vi ser fram emot att fira med dig. Ytterligare info om kvällens innehåll kommer längre fram.',
     thankYouInfoMaybe: 'Vi håller tummarna för att du kan komma och skicka mer info om festligheterna och lite längre fram. Vi kanske ses ändå?',
     thankYouInfoNo: 'Om du ändå ändrar dig är du välkommen att skicka in en ny anmälan. 🤗',
     thankYouSubmitAnother: 'Skicka in en anmälan till',
